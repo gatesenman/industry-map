@@ -9,6 +9,18 @@
 - 本机自动更新（默认每天检查）：行情、汇率、SEC、GLEIF、Wikidata、宏观与贸易等来源，并重算市值 / 营收。
 - 关系自动生长：扫描美股 / ADR 年报抽取关系，标记为待复核，不改写已有高置信度关系。
 
+## 下载
+
+本仓库目前没有已发布的 GitHub Release 安装包。请从源码运行。GitHub 自动生成的 Source code zip/tar 不算安装包。
+
+## 界面截图
+
+以下两张是开发机上已有的真实产品窗口截图。状态栏显示 **微图-v1.8 正式版 2026-10-22 00:32 UTC**，不是正文里的 3.3.0，也不是 Windows 安装后截取。画面中的公司与行情来自公开市场数据（例如苹果、隆基绿能）。
+
+![产业总览](docs/screenshots/01-workbench.png)
+
+![半导体关系网络（苹果）](docs/screenshots/02-main-or-result.png)
+
 ## 技术栈
 
 - 网页：React 19 + Vite 8 + TypeScript（`industry-map`）
@@ -62,6 +74,18 @@ npx electron .          # 调试可用 IM_NOAUTO=1
 - Bundled v3.3 baseline data works offline; you can restore the built-in dataset.
 - Local auto-update (daily by default): quotes, FX, SEC, GLEIF, Wikidata, macro and trade sources, then recalculated market cap / revenue.
 - Relation growth: scan US-listed / ADR annual reports, mark new edges for review, and leave existing high-confidence relations untouched.
+
+## Downloads
+
+This repository has no published GitHub Release installer. Run it from source. The automatic Source code zip/tar from GitHub is not an installer.
+
+### Screenshots
+
+These two images are real product-window captures already present on the development machine. The status bar shows **Weitu v1.8 official, 2026-10-22 00:32 UTC**, not the 3.3.0 version in the text above, and they were not taken after a Windows install. Company and quote data in the frames are public-market data (for example Apple and LONGi).
+
+![Industry overview](docs/screenshots/01-workbench.png)
+
+![Semiconductor relationship network (Apple)](docs/screenshots/02-main-or-result.png)
 
 ## Tech stack
 
