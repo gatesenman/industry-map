@@ -15,12 +15,11 @@
 
 ## 界面截图
 
-仓库里目前还没有已提交的真实产品界面截图（图标、logo 或品牌图不算）。请不要把下列预留路径当成已经存在的图片去引用（避免破链）。待在真实运行窗口中截取后放入：
+以下两张是开发机上已有的真实产品窗口截图。状态栏显示 **微图-v1.8 正式版 2026-10-22 00:32 UTC**，不是正文里的 3.3.0，也不是 Windows 安装后截取。画面中的公司与行情来自公开市场数据（例如苹果、隆基绿能）。
 
-- `docs/screenshots/01-workbench.png`
-- `docs/screenshots/02-main-or-result.png`
+![产业总览](docs/screenshots/01-workbench.png)
 
-截图说明必须写明操作系统、软件版本、是否示例/演示数据，以及是否在 Windows 安装后截取。
+![半导体关系网络（苹果）](docs/screenshots/02-main-or-result.png)
 
 ## 技术栈
 
@@ -80,14 +79,13 @@ npx electron .          # 调试可用 IM_NOAUTO=1
 
 This repository has no published GitHub Release installer. Run it from source. The automatic Source code zip/tar from GitHub is not an installer.
 
-## Screenshots
+### Screenshots
 
-No real product-window screenshot has been committed yet (icons, logos, and brand art do not count). Do not add markdown image links to the reserved paths below until the files exist (that would be a broken link). After a live capture, place:
+These two images are real product-window captures already present on the development machine. The status bar shows **Weitu v1.8 official, 2026-10-22 00:32 UTC**, not the 3.3.0 version in the text above, and they were not taken after a Windows install. Company and quote data in the frames are public-market data (for example Apple and LONGi).
 
-- `docs/screenshots/01-workbench.png`
-- `docs/screenshots/02-main-or-result.png`
+![Industry overview](docs/screenshots/01-workbench.png)
 
-Captions must state the OS, version, whether the data is sample/demo, and whether the shot was taken after a Windows install.
+![Semiconductor relationship network (Apple)](docs/screenshots/02-main-or-result.png)
 
 ## Tech stack
 
