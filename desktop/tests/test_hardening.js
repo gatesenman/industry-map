@@ -60,3 +60,18 @@ test('settings and update logs are written owner-readable only', () => {
   assert.ok(!fs.existsSync(dest + '.tmp'))
   assert.deepEqual(up.settings().autoCheck, 'off')
 })
+
+const http = require('http')
+const { createClient, assertHttpUrl } = require('../updater/net')
+
+test('updater HTTP client refuses file URLs and can fetch http', async () => {
+  assert.equal(assertHttpUrl('https://api.example.com/v1'), 'https://api.example.com/v1')
+  assert.throws(() => assertHttpUrl('file:///etc/passwd'), /http|格式/i)
+  const client = createClient({ fetchImpl: globalThis.fetch, timeoutMs: 2000 })
+  await assert.rejects(() => client.text('file:///etc/passwd'), /http|格式/i)
+  const srv = http.createServer((req, res) => { res.end('{"ok":true}') }).listen(0)
+  const port = srv.address().port
+  const got = await client.text(`http://127.0.0.1:${port}/`)
+  srv.close()
+  assert.equal(got, '{"ok":true}')
+})
