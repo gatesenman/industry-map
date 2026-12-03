@@ -22,3 +22,27 @@ test('safeAppFile keeps app:// static files inside the web root', () => {
   assert.equal(safeAppFile(web, '../webkit-escape.txt'), null)
   assert.equal(safeAppFile(web, '/index.html'), path.join(web, 'index.html'))
 })
+
+const { Updater, DATA_FILES } = require('../updater')
+
+test('resolveFile and rollback stay inside the data directories', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'im-data-'))
+  const bundled = path.join(root, 'bundled')
+  const seed = path.join(root, 'seed')
+  const user = path.join(root, 'user')
+  fs.mkdirSync(bundled); fs.mkdirSync(seed); fs.mkdirSync(user)
+  for (const n of ['core', 'micro', 'macro', 'sources']) {
+    fs.writeFileSync(path.join(bundled, n + '.json'), JSON.stringify(n === 'core' ? { meta: { generated: '2026-01-01', version: '1' }, companies: [], relations: [] } : {}))
+  }
+  const up = new Updater({ bundledDir: bundled, seedDir: seed, userRoot: user })
+  assert.equal(up.resolveFile('core'), path.join(bundled, 'core.json'))
+  assert.throws(() => up.resolveFile('../core'), /未知数据文件/)
+  assert.throws(() => up.rollback('../../etc'), /没有可回滚|路径非法/)
+  const bak = path.join(user, 'backups', '20260101000000')
+  fs.mkdirSync(bak, { recursive: true })
+  fs.writeFileSync(path.join(bak, 'manifest.json'), JSON.stringify({ kind: 'bundled' }))
+  assert.throws(() => up.rollback('../20260101000000'), /没有可回滚|路径非法/)
+  const r = up.rollback('20260101000000')
+  assert.equal(r.restored.id, '20260101000000')
+  assert.ok(!fs.existsSync(bak))
+})
