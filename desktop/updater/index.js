@@ -10,7 +10,7 @@ const DATA_FILES = ['core', 'micro', 'macro', 'sources', 'audit', 'changelog', '
 const REQUIRED = ['core', 'micro', 'macro', 'sources']
 const MAX_BACKUPS = 6
 const readJson = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')) } catch { return d } }
-const writeJson = (p, o) => { fs.mkdirSync(path.dirname(p), { recursive: true }); const t = p + '.tmp'; fs.writeFileSync(t, JSON.stringify(o), 'utf8'); fs.renameSync(t, p) }
+const writeJson = (p, o) => { fs.mkdirSync(path.dirname(p), { recursive: true }); const t = p + '.tmp'; fs.writeFileSync(t, JSON.stringify(o), 'utf8'); try { fs.chmodSync(t, 0o600) } catch {} ; fs.renameSync(t, p); try { fs.chmodSync(p, 0o600) } catch {} }
 const rmrf = p => fs.rmSync(p, { recursive: true, force: true })
 
 class Updater {

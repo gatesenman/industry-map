@@ -46,3 +46,17 @@ test('resolveFile and rollback stay inside the data directories', () => {
   assert.equal(r.restored.id, '20260101000000')
   assert.ok(!fs.existsSync(bak))
 })
+
+test('settings and update logs are written owner-readable only', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'im-set-'))
+  const bundled = path.join(root, 'bundled')
+  const seed = path.join(root, 'seed')
+  const user = path.join(root, 'user')
+  fs.mkdirSync(bundled); fs.mkdirSync(seed)
+  const up = new Updater({ bundledDir: bundled, seedDir: seed, userRoot: user })
+  up.setSettings({ autoCheck: 'off' })
+  const dest = path.join(user, 'settings.json')
+  assert.equal(fs.statSync(dest).mode & 0o777, 0o600)
+  assert.ok(!fs.existsSync(dest + '.tmp'))
+  assert.deepEqual(up.settings().autoCheck, 'off')
+})
