@@ -75,3 +75,13 @@ test('updater HTTP client refuses file URLs and can fetch http', async () => {
   srv.close()
   assert.equal(got, '{"ok":true}')
 })
+
+test('user data directory is created owner-accessible only', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'im-root-'))
+  const bundled = path.join(root, 'bundled')
+  const seed = path.join(root, 'seed')
+  const user = path.join(root, 'user-data')
+  fs.mkdirSync(bundled); fs.mkdirSync(seed)
+  new Updater({ bundledDir: bundled, seedDir: seed, userRoot: user })
+  assert.equal(fs.statSync(user).mode & 0o777, 0o700)
+})

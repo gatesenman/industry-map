@@ -18,6 +18,7 @@ class Updater {
     this.bundledDir = bundledDir; this.seedDir = seedDir; this.root = userRoot; this.fetchImpl = fetchImpl; this.appVersion = appVersion; this.log = log
     this.cur = path.join(userRoot, 'current'); this.bak = path.join(userRoot, 'backups'); this.running = false; this.ac = null
     fs.mkdirSync(userRoot, { recursive: true })
+    try { fs.chmodSync(userRoot, 0o700) } catch {}
   }
   // ---------- 目录与状态 ----------
   bundledMeta() { return readJson(path.join(this.bundledDir, 'core.json'), {}).meta || {} }
