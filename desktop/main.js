@@ -1,5 +1,6 @@
 const { app, BrowserWindow, protocol, net, Menu, shell, ipcMain } = require('electron')
 const path = require('path'); const fs = require('fs'); const { pathToFileURL } = require('url')
+const { safeAppFile } = require('./safe-path')
 const { Updater, DATA_FILES } = require('./updater')
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }])
 if (!app.requestSingleInstanceLock()) { app.quit() } else {
@@ -23,7 +24,7 @@ if (!app.requestSingleInstanceLock()) { app.quit() } else {
       if (m && DATA_FILES.includes(m[1])) {
         const r = await net.fetch(pathToFileURL(updater.resolveFile(m[1])).toString()); const h = new Headers(r.headers); h.set('Cache-Control', 'no-store'); return new Response(r.body, { status: r.status, headers: h })
       }
-      const f = path.normalize(path.join(root, p)); if (!f.startsWith(root)) return new Response('forbidden', { status: 403 })
+      const f = safeAppFile(root, p); if (!f) return new Response('forbidden', { status: 403 })
       return net.fetch(pathToFileURL(f).toString())
     })
     const h = (ch, fn) => ipcMain.handle(ch, async (e, ...a) => { if (!trusted(e)) throw new Error('forbidden'); return fn(...a) })

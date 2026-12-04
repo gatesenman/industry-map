@@ -1,5 +1,6 @@
 'use strict'
 const fs = require('fs'), path = require('path')
+const { safeJoin } = require('../safe-path')
 const { createClient } = require('./net')
 const { Status, nowIso, clone } = require('./util')
 const { applyAll, guard } = require('./enrich')
@@ -9,7 +10,7 @@ const DATA_FILES = ['core', 'micro', 'macro', 'sources', 'audit', 'changelog', '
 const REQUIRED = ['core', 'micro', 'macro', 'sources']
 const MAX_BACKUPS = 6
 const readJson = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')) } catch { return d } }
-const writeJson = (p, o) => { fs.mkdirSync(path.dirname(p), { recursive: true }); const t = p + '.tmp'; fs.writeFileSync(t, JSON.stringify(o), 'utf8'); fs.renameSync(t, p) }
+const writeJson = (p, o) => { fs.mkdirSync(path.dirname(p), { recursive: true }); const t = p + '.tmp'; fs.writeFileSync(t, JSON.stringify(o), 'utf8'); try { fs.chmodSync(t, 0o600) } catch {} ; fs.renameSync(t, p); try { fs.chmodSync(p, 0o600) } catch {} }
 const rmrf = p => fs.rmSync(p, { recursive: true, force: true })
 
 class Updater {
@@ -17,6 +18,7 @@ class Updater {
     this.bundledDir = bundledDir; this.seedDir = seedDir; this.root = userRoot; this.fetchImpl = fetchImpl; this.appVersion = appVersion; this.log = log
     this.cur = path.join(userRoot, 'current'); this.bak = path.join(userRoot, 'backups'); this.running = false; this.ac = null
     fs.mkdirSync(userRoot, { recursive: true })
+    try { fs.chmodSync(userRoot, 0o700) } catch {}
   }
   // ---------- 目录与状态 ----------
   bundledMeta() { return readJson(path.join(this.bundledDir, 'core.json'), {}).meta || {} }
@@ -116,7 +118,9 @@ class Updater {
     if (this.running) throw new Error('更新运行中，无法回滚')
     const list = this.backups(); const b = backupId ? list.find(x => x.id === backupId) : list[0]
     if (!b) throw new Error('没有可回滚的备份')
-    const dir = path.join(this.bak, b.id); const m = readJson(path.join(dir, 'manifest.json'), {})
+    const dir = safeJoin(this.bak, path.basename(String(b.id)))
+    if (!dir) throw new Error('备份路径非法')
+    const m = readJson(path.join(dir, 'manifest.json'), {})
     const old = this.cur + '.old'; rmrf(old)
     if (fs.existsSync(this.cur)) fs.renameSync(this.cur, old)
     if (m.kind === 'bundled') { /* 删除本地数据 → 回到内置 */ } else { fs.cpSync(dir, this.cur, { recursive: true }) }
@@ -145,6 +149,14 @@ class Updater {
     return Date.now() - lastAt > days * 86400e3
   }
   // 供 main 进程静态服务：某数据文件应读取的路径
-  resolveFile(name) { const a = this.activeDir(); const p = path.join(a.dir, name + '.json'); return fs.existsSync(p) ? p : path.join(this.bundledDir, name + '.json') }
+  resolveFile(name) {
+    if (!DATA_FILES.includes(name)) throw new Error('未知数据文件')
+    const a = this.activeDir()
+    const local = safeJoin(a.dir, name + '.json')
+    const bundled = safeJoin(this.bundledDir, name + '.json')
+    if (local && fs.existsSync(local)) return local
+    if (bundled && fs.existsSync(bundled)) return bundled
+    throw new Error('数据文件不存在')
+  }
 }
 module.exports = { Updater, DATA_FILES }
