@@ -33,8 +33,8 @@ npx electron .          # 偵錯可用 IM_NOAUTO=1
 ```
 本機資料目錄（Windows）爲 `%APPDATA%\全球產業鏈地圖\industry-data\`。詳見 `README-構建說明.md` 與 `使用說明.txt`。
 
-- [構建說明](README-構建說明.md)
-- [使用說明](使用說明.txt)
+- [構建說明](README-构建说明.md)
+- [使用說明](使用说明.txt)
 
 歡迎通過 Issue 和 Pull Request 參與，詳見 [CONTRIBUTING.md](CONTRIBUTING.md)。安全問題請按 [SECURITY.md](SECURITY.md) 私下報告。參與時請遵守 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
 
